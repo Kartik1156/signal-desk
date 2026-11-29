@@ -3,48 +3,1826 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Signal Desk · Wi-Fi Coverage Analyzer</title>
+  <title>NetScope AI — Network Intelligence Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#dashboard" data-page="dashboard"><span class="brand-mark">SD</span><span><strong>Signal Desk</strong><small>Wi-Fi coverage analyzer</small></span></a>
-      <div class="nav-label">Workspace</div>
-      <nav>
-        <a href="#dashboard" data-page="dashboard" class="nav-item active"><span class="nav-icon">⌂</span>Dashboard</a>
-        <a href="#mapping" data-page="mapping" class="nav-item"><span class="nav-icon">▦</span>Coverage mapping</a>
-        <a href="#diagnostics" data-page="diagnostics" class="nav-item"><span class="nav-icon">⌁</span>Network diagnostics</a>
-        <a href="#history" data-page="history" class="nav-item"><span class="nav-icon">◷</span>Signal history</a>
-        <a href="#network" data-page="network" class="nav-item"><span class="nav-icon">⌘</span>Network information</a>
-      </nav>
-      <div class="sidebar-foot"><div class="status-dot"></div><div><strong>Local monitor</strong><small>Data stays on this device</small></div></div>
-    </aside>
-    <main class="main-content">
-      <header class="topbar"><div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="page-kicker">Overview</strong></div><div class="top-actions"><span class="last-updated" id="last-updated">Not refreshed</span><button class="icon-button" id="refresh-button" title="Refresh network information">↻</button><div class="avatar">KD</div></div></header>
-      <div id="toast" class="toast" role="status"></div>
-      <section id="dashboard" class="page active-page">
-        <div class="page-heading"><div><p class="eyebrow">Network overview</p><h1>Good morning, Kartik.</h1><p class="subheading">A clear view of your current wireless environment.</p></div><button class="button primary" data-go="mapping">＋ New measurement</button></div>
-        <div class="network-strip"><div class="network-symbol">⌁</div><div><span class="muted-label">CURRENT NETWORK</span><strong id="dashboard-ssid">Checking network…</strong></div><span class="connection-pill" id="dashboard-status">Checking</span><div class="strip-meta"><span>Interface</span><strong id="dashboard-interface">—</strong></div><div class="strip-meta"><span>Last scan</span><strong id="dashboard-scan">—</strong></div></div>
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-top"><span>Signal strength</span><span class="stat-icon green">◒</span></div><strong id="stat-signal">—</strong><span class="stat-note" id="stat-signal-note">Waiting for adapter</span></article>
-          <article class="stat-card"><div class="stat-top"><span>Connection quality</span><span class="stat-icon amber">✦</span></div><strong id="stat-quality">—</strong><span class="stat-note" id="stat-quality-note">Based on current signal</span></article>
-          <article class="stat-card"><div class="stat-top"><span>Average latency</span><span class="stat-icon slate">↔</span></div><strong id="stat-latency">—</strong><span class="stat-note">Live gateway response</span></article>
-          <article class="stat-card"><div class="stat-top"><span>Packet loss</span><span class="stat-icon red">⌁</span></div><strong id="stat-loss">—</strong><span class="stat-note">From recorded tests</span></article>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><span>NS</span></div>
+      <div class="brand-text">
+        <strong>NetScope AI</strong>
+        <small>Network Intelligence Platform</small>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Analysis</div>
+    <nav id="main-nav">
+      <a href="#overview" class="nav-item active" data-page="overview">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 8a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm8-8a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zm0 8a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+        Overview
+      </a>
+      <a href="#intelligence" class="nav-item" data-page="intelligence">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+        Network Intelligence
+      </a>
+      <a href="#speedtest" class="nav-item" data-page="speedtest">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
+        Speed Test
+      </a>
+      <a href="#coverage" class="nav-item" data-page="coverage">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zM6.5 9h7a.5.5 0 010 1h-7a.5.5 0 010-1zm0-2h7a.5.5 0 010 1h-7a.5.5 0 010-1zm0 4h7a.5.5 0 010 1h-7a.5.5 0 010-1z"/></svg>
+        Coverage Mapping
+      </a>
+
+      <div class="nav-section-label">Buildings</div>
+      <a href="#buildings" class="nav-item" data-page="buildings">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4zm3 1h2v2H7V5zm4 0h2v2h-2V5zM7 9h2v2H7V9zm4 0h2v2h-2V9zm-4 4h2v2H7v-2zm4 0h2v2h-2v-2z"/></svg>
+        Buildings & Floors
+      </a>
+
+      <div class="nav-section-label">AI & Diagnostics</div>
+      <a href="#ai" class="nav-item" data-page="ai">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zm5 2a2 2 0 11-4 0 2 2 0 014 0zm-4 7a4 4 0 00-8 0v1h8v-1zm6-7a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        AI Network Analyst
+      </a>
+      <a href="#diagnostics" class="nav-item" data-page="diagnostics">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+        Diagnostics Center
+      </a>
+      <a href="#optimization" class="nav-item" data-page="optimization">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+        Optimization
+      </a>
+
+      <div class="nav-section-label">Records</div>
+      <a href="#history" class="nav-item" data-page="history">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
+        Network History
+      </a>
+      <a href="#reports" class="nav-item" data-page="reports">
+        <svg class="nav-icon" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+        Reports
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="status-indicator" id="sidebar-status-dot"></div>
+      <div>
+        <span class="sidebar-status-text" id="sidebar-ssid">Detecting network…</span>
+        <small id="sidebar-status-label">Checking connection</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+        <div class="breadcrumb">
+          <span class="breadcrumb-root">NetScope AI</span>
+          <span class="breadcrumb-sep">/</span>
+          <span id="page-title">Overview</span>
         </div>
-        <div class="content-grid dashboard-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h2>Signal trend</h2><p>Live adapter reading over the last 30 checks</p></div><span class="unit-label" id="signal-unit">dBm</span></div><div class="chart-wrap"><canvas id="signal-chart"></canvas><div class="empty-chart" id="signal-empty">Waiting for a signal reading.</div></div></article><article class="panel chart-panel"><div class="panel-heading"><div><h2>Live latency</h2><p>Gateway response over the last 30 checks</p></div><span class="unit-label">ms</span></div><div class="chart-wrap"><canvas id="latency-chart"></canvas><div class="empty-chart" id="latency-empty">Waiting for a latency reading.</div></div></article></div>
-        <div class="quick-actions"><div><p class="eyebrow">Shortcuts</p><h2>What would you like to do?</h2></div><div class="action-row"><button class="action-button" data-go="mapping"><span>▦</span><div><strong>Map a space</strong><small>Measure signal across a grid</small></div><b>→</b></button><button class="action-button" data-go="diagnostics"><span>⌁</span><div><strong>Run diagnostics</strong><small>Check latency and reachability</small></div><b>→</b></button><button class="action-button" data-go="network"><span>⌘</span><div><strong>Inspect network</strong><small>View adapter details</small></div><b>→</b></button></div></div>
-      </section>
-      <section id="mapping" class="page"><div class="page-heading"><div><p class="eyebrow">Coverage mapping</p><h1>Map your space.</h1><p class="subheading">Build a lightweight signal map without needing a floor plan.</p></div><div class="heading-actions"><button class="button secondary" id="clear-grid">Clear grid</button><button class="button primary" id="export-heatmap">Export heatmap</button></div></div><div class="mapping-layout"><article class="panel map-panel"><div class="panel-heading"><div><h2>Measurement grid</h2><p>Select a cell, then measure from that location.</p></div><div class="grid-controls"><label>Grid size<select id="grid-size"><option value="5">5 × 5</option><option value="8">8 × 8</option><option value="10">10 × 10</option></select></label><button class="button secondary small" id="create-grid">Create grid</button></div></div><div class="grid-stage"><div id="coverage-grid" class="coverage-grid"></div><div class="grid-empty" id="grid-empty">Create a grid to begin mapping.</div></div><div class="legend"><span>Signal quality</span><i class="legend-item excellent">Excellent</i><i class="legend-item good">Good</i><i class="legend-item moderate">Moderate</i><i class="legend-item weak">Weak</i><i class="legend-item very-weak">Very weak</i></div></article><aside class="panel measure-panel"><p class="eyebrow">Selected location</p><div class="selected-cell" id="selected-cell">No cell selected</div><p class="measure-help">Stand at the selected location and capture the signal reported by your wireless adapter.</p><button class="button primary full" id="measure-signal">Measure signal</button><div class="measure-result" id="measure-result"><span>Current reading</span><strong>—</strong><small>Measured values will appear here</small></div><div class="callout"><strong>How it works</strong><p>Each cell stores the signal level and timestamp in your local SQLite database. No values are invented when the adapter is unavailable.</p></div></aside></div></section>
-      <section id="diagnostics" class="page"><div class="page-heading"><div><p class="eyebrow">Network diagnostics</p><h1>Find the bottleneck.</h1><p class="subheading">Run focused checks against a host on your network or the internet.</p></div></div><div class="diagnostic-grid"><article class="panel diagnostic-card" data-tool="ping"><div class="tool-head"><span class="tool-icon">↔</span><div><h2>Ping test</h2><p>Measure round-trip reachability</p></div></div><div class="form-row"><input class="tool-host" value="8.8.8.8" aria-label="Ping host"><button class="button primary run-tool">Run test</button></div><div class="diagnostic-result">Awaiting a test.</div></article><article class="panel diagnostic-card" data-tool="dns"><div class="tool-head"><span class="tool-icon">⌁</span><div><h2>DNS lookup</h2><p>Resolve a hostname to addresses</p></div></div><div class="form-row"><input class="tool-host" value="example.com" aria-label="DNS hostname"><button class="button primary run-tool">Resolve</button></div><div class="diagnostic-result">Awaiting a lookup.</div></article><article class="panel diagnostic-card" data-tool="traceroute"><div class="tool-head"><span class="tool-icon">⤨</span><div><h2>Traceroute</h2><p>Inspect the path to a destination</p></div></div><div class="form-row"><input class="tool-host" value="example.com" aria-label="Traceroute host"><button class="button primary run-tool">Trace path</button></div><div class="diagnostic-result">Awaiting a trace.</div></article><article class="panel diagnostic-card" data-tool="tcp"><div class="tool-head"><span class="tool-icon">▣</span><div><h2>TCP connectivity</h2><p>Check whether a port accepts connections</p></div></div><div class="form-row"><input class="tool-host" value="localhost" aria-label="TCP host"><input class="tool-port" type="number" value="80" aria-label="TCP port"><button class="button primary run-tool">Check port</button></div><div class="diagnostic-result">Awaiting a check.</div></article></div></section>
-      <section id="history" class="page"><div class="page-heading"><div><p class="eyebrow">Signal history</p><h1>See the full picture.</h1><p class="subheading">Review every captured location and its network context.</p></div><div class="search-wrap"><span>⌕</span><input id="history-search" placeholder="Search cells or quality"></div></div><article class="panel history-panel"><div class="panel-heading"><div><h2>Measurement log</h2><p id="history-count">0 recorded measurements</p></div><button class="text-button" id="clear-history">Clear history</button></div><div class="table-wrap"><table><thead><tr><th>Location</th><th>Signal</th><th>Quality</th><th>Latency</th><th>Packet loss</th><th>Captured</th></tr></thead><tbody id="history-body"></tbody></table><div class="table-empty" id="history-empty">No measurements match your search.</div></div></article></section>
-      <section id="network" class="page"><div class="page-heading"><div><p class="eyebrow">Network information</p><h1>Know your connection.</h1><p class="subheading">Live details reported by the operating system network adapter.</p></div><button class="button secondary" id="network-refresh">Refresh details</button></div><div class="info-layout"><article class="panel connection-card"><div class="connection-hero"><div class="network-symbol large">⌁</div><div><span class="muted-label">ACTIVE CONNECTION</span><h2 id="info-ssid">Unavailable</h2><span class="connection-pill" id="info-status">Unknown</span></div></div><div class="signal-meter"><div class="meter-label"><span>Signal strength</span><strong id="info-signal">—</strong></div><div class="meter"><i id="signal-meter-fill"></i></div><small>Reported by the Windows WLAN adapter</small></div></article><article class="panel details-card"><div class="panel-heading"><div><h2>Adapter details</h2><p>Values from the local machine</p></div></div><dl class="details-list"><div><dt>Network interface</dt><dd id="info-interface">—</dd></div><div><dt>Local IPv4 address</dt><dd id="info-ipv4">—</dd></div><div><dt>IPv6 address</dt><dd id="info-ipv6">—</dd></div><div><dt>Default gateway</dt><dd id="info-gateway">—</dd></div></dl></article></div></section>
-    </main>
-  </div>
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
+      </div>
+      <div class="topbar-right">
+        <span class="last-updated-text" id="last-updated">Not refreshed</span>
+        <button class="topbar-btn" id="global-refresh" title="Refresh network data">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+        </button>
+        <div class="ai-badge" id="ai-badge">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.504 1.132a1 1 0 01.992 0l1.75 1a1 1 0 11-.992 1.736L10 3.152l-1.254.716a1 1 0 11-.992-1.736l1.75-1zM5.618 4.504a1 1 0 01-.372 1.364L5.016 6l.23.132a1 1 0 11-.992 1.736L4 7.723V8a1 1 0 01-2 0V6a.996.996 0 01.52-.878l1.734-.99a1 1 0 011.364.372zm8.764 0a1 1 0 011.364-.372l1.733.99A1.002 1.002 0 0118 6v2a1 1 0 11-2 0v-.277l-.254.145a1 1 0 11-.992-1.736l.23-.132-.23-.132a1 1 0 01-.372-1.364zm-7 4a1 1 0 011.364-.372L10 8.848l1.254-.716a1 1 0 11.992 1.736L11 10.58V12a1 1 0 11-2 0v-1.42l-1.246-.712a1 1 0 01-.372-1.364zM3 11a1 1 0 011 1v.277l.246-.141a1 1 0 11.992 1.736l-1.75 1a1 1 0 01-.992 0l-1.75-1a1 1 0 11.992-1.736l.246.141V12a1 1 0 011-1zm14 0a1 1 0 011 1v.277l.246-.141a1 1 0 11.992 1.736l-1.75 1a1 1 0 01-.992 0l-1.75-1a1 1 0 11.992-1.736l.246.141V12a1 1 0 011-1zM9.504 17.132a1 1 0 01.992 0l1.75 1a1 1 0 11-.992 1.736L10 19.152l-1.254.716a1 1 0 11-.992-1.736l1.75-1z" clip-rule="evenodd"/></svg>
+          <span id="ai-status-text">AI: Rule-based</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="toast-container"></div>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: OVERVIEW -->
+    <!-- ============================================================ -->
+    <section id="page-overview" class="page active-page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Network Overview</div>
+          <h1>Good day. Here's your network.</h1>
+          <p class="page-desc">Real-time snapshot of your wireless connection and internet performance.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" id="ov-refresh">Refresh</button>
+          <button class="btn btn-primary" data-nav="speedtest">Run Speed Test</button>
+        </div>
+      </div>
+
+      <!-- Network banner -->
+      <div class="network-banner" id="network-banner">
+        <div class="banner-left">
+          <div class="wifi-icon-wrap" id="banner-wifi-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1.213 8.093a13.5 13.5 0 0121.574 0l-1.72 1.72a11.25 11.25 0 00-18.135 0L1.213 8.093z"/><path d="M5.4 12.267a8 8 0 0113.2 0l-1.72 1.72a5.75 5.75 0 00-9.76 0L5.4 12.267z"/><path d="M9.56 16.44a2.75 2.75 0 014.88 0L12 18.879 9.56 16.44z"/></svg>
+          </div>
+          <div>
+            <div class="banner-label">ACTIVE NETWORK</div>
+            <div class="banner-ssid" id="banner-ssid">Detecting…</div>
+            <div class="banner-meta" id="banner-meta">Checking connection status…</div>
+          </div>
+        </div>
+        <div class="banner-badges">
+          <div class="banner-badge" id="bb-band"><span class="bb-label">Band</span><span class="bb-val" id="bb-band-val">—</span></div>
+          <div class="banner-badge" id="bb-channel"><span class="bb-label">Channel</span><span class="bb-val" id="bb-channel-val">—</span></div>
+          <div class="banner-badge" id="bb-link"><span class="bb-label">Link Speed</span><span class="bb-val" id="bb-link-val">—</span></div>
+          <div class="banner-badge" id="bb-internet"><span class="bb-label">Internet</span><span class="bb-val" id="bb-internet-val">—</span></div>
+        </div>
+      </div>
+
+      <!-- Health score + KPIs -->
+      <div class="kpi-row">
+        <div class="health-card" id="health-card">
+          <div class="health-score-ring">
+            <svg viewBox="0 0 120 120" class="ring-svg">
+              <circle cx="60" cy="60" r="52" class="ring-bg"/>
+              <circle cx="60" cy="60" r="52" class="ring-fill" id="health-ring" stroke-dasharray="0 327"/>
+            </svg>
+            <div class="ring-label">
+              <div class="ring-score" id="health-score-val">—</div>
+              <div class="ring-sub">/ 100</div>
+            </div>
+          </div>
+          <div class="health-info">
+            <div class="health-grade" id="health-grade">—</div>
+            <div class="health-title">Network Health Score</div>
+            <div class="health-note" id="health-note">Run a speed test for a complete score</div>
+          </div>
+        </div>
+
+        <div class="kpi-cards">
+          <div class="kpi" id="kpi-signal">
+            <div class="kpi-top"><span class="kpi-label">Signal</span><span class="kpi-icon signal-icon">◉</span></div>
+            <div class="kpi-value" id="kpi-signal-val">—</div>
+            <div class="kpi-sub" id="kpi-signal-sub">Waiting for adapter</div>
+          </div>
+          <div class="kpi" id="kpi-latency">
+            <div class="kpi-top"><span class="kpi-label">Latency</span><span class="kpi-icon latency-icon">⟺</span></div>
+            <div class="kpi-value" id="kpi-latency-val">—</div>
+            <div class="kpi-sub">Gateway response time</div>
+          </div>
+          <div class="kpi" id="kpi-download">
+            <div class="kpi-top"><span class="kpi-label">Download</span><span class="kpi-icon dl-icon">↓</span></div>
+            <div class="kpi-value" id="kpi-download-val">—</div>
+            <div class="kpi-sub" id="kpi-download-sub">Last speed test</div>
+          </div>
+          <div class="kpi" id="kpi-upload">
+            <div class="kpi-top"><span class="kpi-label">Upload</span><span class="kpi-icon ul-icon">↑</span></div>
+            <div class="kpi-value" id="kpi-upload-val">—</div>
+            <div class="kpi-sub" id="kpi-upload-sub">Last speed test</div>
+          </div>
+          <div class="kpi" id="kpi-loss">
+            <div class="kpi-top"><span class="kpi-label">Packet Loss</span><span class="kpi-icon loss-icon">⚡</span></div>
+            <div class="kpi-value" id="kpi-loss-val">—</div>
+            <div class="kpi-sub">Measured</div>
+          </div>
+          <div class="kpi" id="kpi-jitter">
+            <div class="kpi-top"><span class="kpi-label">Jitter</span><span class="kpi-icon jitter-icon">≈</span></div>
+            <div class="kpi-value" id="kpi-jitter-val">—</div>
+            <div class="kpi-sub">Latency variation</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Signal Trend</h3>
+              <p>Live adapter readings (last 30 checks)</p>
+            </div>
+            <span class="chart-unit" id="signal-unit">—</span>
+          </div>
+          <div class="chart-wrap"><canvas id="signal-chart"></canvas>
+          <div class="chart-empty" id="signal-empty">Waiting for signal readings…</div></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Latency Trend</h3>
+              <p>Gateway response over time</p>
+            </div>
+            <span class="chart-unit">ms</span>
+          </div>
+          <div class="chart-wrap"><canvas id="latency-chart"></canvas>
+          <div class="chart-empty" id="latency-empty">Waiting for latency readings…</div></div>
+        </div>
+      </div>
+
+      <!-- Health breakdown -->
+      <div class="panel" id="health-breakdown" style="margin-top:16px; display:none;">
+        <div class="panel-header"><h3>Health Score Breakdown</h3><p>Contribution of each factor to the overall score</p></div>
+        <div class="factor-bars" id="factor-bars"></div>
+        <div class="panel-note" id="health-breakdown-note"></div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="quick-row">
+        <button class="quick-btn" data-nav="speedtest"><div class="qb-icon">⚡</div><div class="qb-text"><strong>Speed Test</strong><small>Measure download & upload</small></div></button>
+        <button class="quick-btn" data-nav="diagnostics"><div class="qb-icon">🔍</div><div class="qb-text"><strong>Diagnostics</strong><small>Ping, DNS, Traceroute, TCP</small></div></button>
+        <button class="quick-btn" data-nav="ai"><div class="qb-icon">🤖</div><div class="qb-text"><strong>Ask AI</strong><small>Explain my network</small></div></button>
+        <button class="quick-btn" data-nav="buildings"><div class="qb-icon">🏢</div><div class="qb-text"><strong>Map Building</strong><small>Floor plan coverage</small></div></button>
+        <button class="quick-btn" data-nav="optimization"><div class="qb-icon">📊</div><div class="qb-text"><strong>Optimization</strong><small>Get recommendations</small></div></button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: NETWORK INTELLIGENCE -->
+    <!-- ============================================================ -->
+    <section id="page-intelligence" class="page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Network Intelligence</div>
+          <h1>Detailed connection analysis.</h1>
+          <p class="page-desc">All available adapter metrics — values unavailable from your adapter are clearly marked.</p>
+        </div>
+        <button class="btn btn-secondary" id="ni-refresh">Refresh</button>
+      </div>
+
+      <div class="ni-grid">
+        <div class="panel ni-main">
+          <div class="panel-header"><h3>Wi-Fi Connection</h3></div>
+          <div class="ni-hero">
+            <div class="ni-signal-wrap">
+              <div class="ni-signal-bar" id="ni-signal-bar" style="height:0%"></div>
+              <div class="ni-signal-pct" id="ni-signal-pct">—</div>
+            </div>
+            <div class="ni-hero-info">
+              <div class="ni-ssid" id="ni-ssid">—</div>
+              <span class="status-pill" id="ni-status">Unknown</span>
+            </div>
+          </div>
+          <div class="ni-classification" id="ni-classification"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Wireless Details</h3></div>
+          <dl class="detail-list">
+            <div class="dl-row"><dt>BSSID</dt><dd id="ni-bssid">—</dd></div>
+            <div class="dl-row"><dt>Frequency band</dt><dd id="ni-band">—</dd></div>
+            <div class="dl-row"><dt>Channel</dt><dd id="ni-channel">—</dd></div>
+            <div class="dl-row"><dt>Channel width</dt><dd id="ni-chwidth">—</dd></div>
+            <div class="dl-row"><dt>Wi-Fi link speed (PHY rate)</dt><dd id="ni-linkspeed">—</dd></div>
+            <div class="dl-row"><dt>RSSI</dt><dd id="ni-rssi">—</dd></div>
+            <div class="dl-row"><dt>Signal %</dt><dd id="ni-sigpct">—</dd></div>
+          </dl>
+          <div class="panel-note">Wi-Fi link speed is the negotiated wireless rate — not actual internet throughput.</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>IP Configuration</h3></div>
+          <dl class="detail-list">
+            <div class="dl-row"><dt>Interface</dt><dd id="ni-iface">—</dd></div>
+            <div class="dl-row"><dt>Local IPv4</dt><dd id="ni-ipv4">—</dd></div>
+            <div class="dl-row"><dt>IPv6</dt><dd id="ni-ipv6">—</dd></div>
+            <div class="dl-row"><dt>Default gateway</dt><dd id="ni-gw">—</dd></div>
+            <div class="dl-row"><dt>DNS servers</dt><dd id="ni-dns">—</dd></div>
+            <div class="dl-row"><dt>MAC address</dt><dd id="ni-mac">—</dd></div>
+          </dl>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><h3>Live Performance</h3></div>
+          <dl class="detail-list">
+            <div class="dl-row"><dt>Gateway latency</dt><dd id="ni-latency">—</dd></div>
+            <div class="dl-row"><dt>Gateway jitter</dt><dd id="ni-jitter">—</dd></div>
+            <div class="dl-row"><dt>Packet loss</dt><dd id="ni-pktloss">—</dd></div>
+            <div class="dl-row"><dt>Internet status</dt><dd id="ni-internet">—</dd></div>
+            <div class="dl-row"><dt>Internet latency</dt><dd id="ni-internetlat">—</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <div class="panel-header"><h3>Band & Technology Explanation</h3></div>
+        <div class="band-explainer" id="band-explainer">
+          <div class="band-card band-24">
+            <div class="band-title">2.4 GHz Wi-Fi</div>
+            <ul><li>Longer range, better wall penetration</li><li>More susceptible to interference (microwaves, Bluetooth)</li><li>Lower maximum throughput than 5 GHz</li><li>Channels 1–14</li></ul>
+          </div>
+          <div class="band-card band-5">
+            <div class="band-title">5 GHz Wi-Fi</div>
+            <ul><li>Shorter range, less wall penetration</li><li>Much less interference, more channels</li><li>Higher throughput for nearby devices</li><li><strong>Not the same as 5G cellular</strong></li></ul>
+          </div>
+          <div class="band-card band-6">
+            <div class="band-title">6 GHz Wi-Fi (Wi-Fi 6E)</div>
+            <ul><li>Newest band — least congested</li><li>Highest potential throughput</li><li>Short range, requires Wi-Fi 6E devices</li><li>Not yet widely deployed</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: SPEED TEST -->
+    <!-- ============================================================ -->
+    <section id="page-speedtest" class="page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Speed Test</div>
+          <h1>Measure your internet speed.</h1>
+          <p class="page-desc">Tests actual download and upload throughput, latency, and jitter using Cloudflare's test servers.</p>
+        </div>
+      </div>
+
+      <div class="st-disclosure">
+        <strong>How this test works:</strong> Download speed is measured by fetching a test file from Cloudflare. Upload speed is measured by sending data to Cloudflare. Latency and jitter are measured via TCP connection timing to 1.1.1.1. This measures application-layer throughput — it is different from the Wi-Fi link speed (PHY rate) shown in Network Intelligence.
+      </div>
+
+      <div class="st-layout">
+        <div class="panel st-main">
+          <div class="st-gauges" id="st-gauges">
+            <div class="st-gauge-wrap">
+              <div class="gauge-title">Download</div>
+              <div class="gauge-arc" id="st-dl-gauge">
+                <svg viewBox="0 0 200 120">
+                  <path d="M 20 100 A 80 80 0 0 1 180 100" class="gauge-track"/>
+                  <path d="M 20 100 A 80 80 0 0 1 180 100" class="gauge-fill" id="st-dl-arc" stroke-dasharray="0 251"/>
+                </svg>
+                <div class="gauge-label"><span id="st-dl-val">—</span><small>Mbps</small></div>
+              </div>
+            </div>
+            <div class="st-center">
+              <button class="st-start-btn" id="st-start-btn">
+                <span id="st-btn-label">Start Test</span>
+              </button>
+              <div class="st-progress" id="st-progress"></div>
+            </div>
+            <div class="st-gauge-wrap">
+              <div class="gauge-title">Upload</div>
+              <div class="gauge-arc" id="st-ul-gauge">
+                <svg viewBox="0 0 200 120">
+                  <path d="M 20 100 A 80 80 0 0 1 180 100" class="gauge-track"/>
+                  <path d="M 20 100 A 80 80 0 0 1 180 100" class="gauge-fill gauge-ul" id="st-ul-arc" stroke-dasharray="0 251"/>
+                </svg>
+                <div class="gauge-label"><span id="st-ul-val">—</span><small>Mbps</small></div>
+              </div>
+            </div>
+          </div>
+          <div class="st-metrics-row">
+            <div class="st-metric"><span class="stm-label">Idle Latency</span><strong id="st-latency-val">—</strong><span class="stm-unit">ms</span></div>
+            <div class="st-metric"><span class="stm-label">Jitter</span><strong id="st-jitter-val">—</strong><span class="stm-unit">ms</span></div>
+            <div class="st-metric"><span class="stm-label">Pkt. Loss</span><strong id="st-loss-val">—</strong><span class="stm-unit">%</span><div class="stm-note" id="st-loss-note"></div></div>
+            <div class="st-metric"><span class="stm-label">Server</span><strong id="st-server-val">—</strong></div>
+          </div>
+          <div class="st-health-row" id="st-health-row" style="display:none;">
+            <div class="sth-score"><span class="sth-label">Health Score</span><strong id="st-health-score">—</strong><span class="sth-grade" id="st-health-grade">—</span></div>
+            <div class="factor-bars" id="st-factor-bars"></div>
+          </div>
+        </div>
+
+        <div class="panel st-history-panel">
+          <div class="panel-header"><h3>Speed Test History</h3><button class="btn btn-sm btn-ghost" id="st-refresh-history">Reload</button></div>
+          <div class="st-history-list" id="st-history-list">
+            <div class="empty-state">No speed tests recorded yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: COVERAGE MAPPING (legacy grid) -->
+    <!-- ============================================================ -->
+    <section id="page-coverage" class="page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Coverage Mapping</div>
+          <h1>Quick grid measurement.</h1>
+          <p class="page-desc">Snap signal measurements to a grid. For full floor-plan mapping, use Buildings & Floors.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" id="clear-grid">Clear grid</button>
+          <button class="btn btn-secondary" id="export-heatmap">Export PNG heatmap</button>
+          <button class="btn btn-primary" data-nav="buildings">Floor-plan editor →</button>
+        </div>
+      </div>
+
+      <div class="cov-layout">
+        <div class="panel cov-grid-panel">
+          <div class="panel-header">
+            <div><h3>Measurement grid</h3><p>Click a cell, stand at that location, then press Measure.</p></div>
+            <div class="grid-controls">
+              <label>Size<select id="grid-size"><option value="5">5×5</option><option value="8">8×8</option><option value="10">10×10</option></select></label>
+              <button class="btn btn-sm btn-secondary" id="create-grid">Create</button>
+            </div>
+          </div>
+          <div class="grid-stage"><div id="coverage-grid" class="coverage-grid"></div><div class="grid-empty-msg" id="grid-empty">Create a grid to begin mapping.</div></div>
+          <div class="grid-legend">
+            <span>Signal quality:</span>
+            <i class="leg-item excellent">Excellent</i>
+            <i class="leg-item good">Good</i>
+            <i class="leg-item moderate">Moderate</i>
+            <i class="leg-item weak">Weak</i>
+            <i class="leg-item very-weak">Very weak</i>
+          </div>
+        </div>
+
+        <div class="panel cov-side">
+          <p class="eyebrow">Selected location</p>
+          <div class="selected-cell-label" id="selected-cell">No cell selected</div>
+          <p class="cov-help">Walk to the selected location and capture the signal reported by your wireless adapter.</p>
+          <button class="btn btn-primary full" id="measure-signal">Measure signal here</button>
+          <div class="measure-result" id="measure-result">
+            <span>Last reading</span><strong>—</strong><small>Select a cell to begin</small>
+          </div>
+          <div class="info-box">
+            <strong>How it works</strong>
+            <p>Each cell stores the actual signal level from your wireless adapter. No values are fabricated when the adapter is unavailable.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: BUILDINGS & FLOORS -->
+    <!-- ============================================================ -->
+    <section id="page-buildings" class="page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Facility & Campus Intelligence</div>
+          <h1>Building Coverage & Wi-Fi Heatmap</h1>
+          <p class="page-desc">Manage multi-floor buildings, blocks, and areas. Upload floor plans or design visual layouts, test physical locations, and generate continuous Wi-Fi heatmaps.</p>
+        </div>
+        <button class="btn btn-primary" id="new-building-btn">+ New Building</button>
+      </div>
+
+      <div class="buildings-layout" id="buildings-layout">
+        <!-- Building selection list -->
+        <div class="panel buildings-list" id="buildings-list-panel">
+          <div class="panel-header">
+            <h3>Your Buildings</h3>
+            <span class="badge badge-neutral" id="building-count-badge">0</span>
+          </div>
+          <div id="buildings-list">
+            <div class="empty-state">No buildings created yet. Click "+ New Building" to start.</div>
+          </div>
+        </div>
+
+        <!-- Dedicated Building Dashboard -->
+        <div class="panel building-detail" id="building-detail" style="display:none;">
+          <!-- Building Header Banner -->
+          <div class="bd-header">
+            <div class="bd-header-main">
+              <div class="bd-title-row">
+                <h2 id="bd-name">Building</h2>
+                <span class="badge badge-primary" id="bd-type-badge">College</span>
+                <span class="bd-address" id="bd-address"></span>
+              </div>
+              <p class="bd-desc" id="bd-desc"></p>
+            </div>
+            <div class="bd-header-actions">
+              <button class="btn btn-sm btn-primary" id="bd-view-bldg-heatmap-btn" title="View complete building-wide multi-floor heatmap">🏢 View Complete Building Heatmap</button>
+              <button class="btn btn-sm btn-primary" id="bd-analyze-bldg-ai-btn" title="Run building-wide comparative AI analysis">🤖 Analyze Entire Building with AI</button>
+              <button class="btn btn-sm btn-secondary" id="bd-gen-report-btn" title="Generate comprehensive network assessment reports">📄 Generate Report</button>
+              <button class="btn btn-sm btn-secondary" id="bd-add-floor-btn">+ Add Floor</button>
+              <button class="btn btn-sm btn-ghost" id="bd-edit-btn" title="Edit Building">✏️ Edit</button>
+              <button class="btn btn-sm btn-ghost" id="bd-delete-btn" title="Delete Building" style="color:var(--danger)">🗑️ Delete</button>
+              <button class="btn btn-sm btn-ghost" id="bd-close" title="Close Dashboard">✕ Close</button>
+            </div>
+          </div>
+
+          <!-- Building KPIs -->
+          <div class="bd-kpi-bar" id="bd-kpi-bar">
+            <div class="bd-kpi">
+              <span class="bd-kpi-label">Floors</span>
+              <strong id="bkpi-floors">—</strong>
+            </div>
+            <div class="bd-kpi">
+              <span class="bd-kpi-label">Blocks / Wings</span>
+              <strong id="bkpi-blocks">—</strong>
+            </div>
+            <div class="bd-kpi">
+              <span class="bd-kpi-label">Areas</span>
+              <strong id="bkpi-areas">—</strong>
+            </div>
+            <div class="bd-kpi">
+              <span class="bd-kpi-label">Measured Points</span>
+              <strong id="bkpi-points">—</strong>
+            </div>
+            <div class="bd-kpi">
+              <span class="bd-kpi-label">Avg. Download</span>
+              <strong id="bkpi-download">—</strong>
+            </div>
+            <div class="bd-kpi">
+              <span class="bd-kpi-label">Avg. Latency</span>
+              <strong id="bkpi-latency">—</strong>
+            </div>
+            <div class="bd-kpi">
+              <span class="bd-kpi-label">Overall Coverage</span>
+              <strong id="bkpi-coverage">—</strong>
+            </div>
+            <div class="bd-kpi">
+              <span class="bd-kpi-label">Dead Zones</span>
+              <strong id="bkpi-deadzones" style="color:var(--danger)">—</strong>
+            </div>
+          </div>
+
+          <!-- Building View Navigation Tabs -->
+          <div class="bd-nav-tabs">
+            <button class="bd-nav-tab active" id="tab-btn-floormap" data-tab="floormap">
+              <span>🗺️ Floor Workspace & Heatmap</span>
+            </button>
+            <button class="bd-nav-tab" id="tab-btn-bldg-heatmap" data-tab="bldg-heatmap">
+              <span>🏢 Entire Building Heatmap</span>
+            </button>
+            <button class="bd-nav-tab" id="tab-btn-overview" data-tab="overview">
+              <span>📊 Building-Wide Coverage Overview</span>
+            </button>
+          </div>
+
+          <!-- ============================================== -->
+          <!-- TAB 1: FLOOR WORKSPACE & HEATMAP -->
+          <!-- ============================================== -->
+          <div class="bd-tab-content active" id="bd-view-floormap">
+            <!-- Floor tabs row -->
+            <div class="floor-tabs-bar">
+              <div class="floor-tabs" id="floor-tabs"></div>
+              <button class="btn btn-sm btn-secondary" id="ft-add-floor-inline">+ Floor</button>
+            </div>
+
+            <!-- Current Floor Meta & Actions -->
+            <div class="floor-meta-bar" id="floor-meta-bar">
+              <div class="fmb-left">
+                <h3 id="fl-title">Select or add a floor</h3>
+                <span class="fmb-badge" id="fl-badge">Floor #0</span>
+                <span class="freshness-badge freshness-none" id="fl-ai-status-badge">Not Analyzed</span>
+                <span class="fmb-desc" id="fl-desc"></span>
+              </div>
+              <div class="fmb-actions">
+                <button class="btn btn-sm btn-primary" id="fl-analyze-ai-btn" title="Run AI-powered analysis for this specific floor">
+                  🤖 Analyze Floor with AI
+                </button>
+                <label class="btn btn-sm btn-secondary" for="fl-upload-input" id="fl-upload-btn" title="Upload architectural floor plan image">
+                  📁 Upload Plan
+                </label>
+                <input type="file" id="fl-upload-input" accept=".png,.jpg,.jpeg,.webp" style="display:none;">
+                <button class="btn btn-sm btn-ghost" id="fl-delete-plan-btn" style="display:none; color:var(--danger);" title="Remove floor plan image">
+                  ✕ Remove Image
+                </button>
+                <button class="btn btn-sm btn-secondary" id="fl-add-area-btn" title="Add a block, room, lab, or corridor">
+                  + Add Area
+                </button>
+                <button class="btn btn-sm btn-ghost" id="fl-edit-btn" title="Edit Floor Name/Desc">✏️</button>
+                <button class="btn btn-sm btn-ghost" id="fl-delete-btn" style="color:var(--danger)" title="Delete this floor">🗑️</button>
+              </div>
+            </div>
+
+            <!-- Split Stage: Canvas / Layout / Heatmap (Left) + Blocks/Areas & Testing (Right) -->
+            <div class="floor-stage-layout">
+              <!-- Left / Center: Interactive Map & Layout Builder Stage -->
+              <div class="floor-canvas-column">
+                <div class="fe-toolbar">
+                  <div class="fe-toolbar-left">
+                    <button class="fe-tool active" data-tool="pan" id="tool-pan" title="Pan and explore floor layout">✋ Pan</button>
+                    <button class="fe-tool" data-tool="select" id="tool-select" title="Select or drag areas to reposition">↖ Select / Move</button>
+                    <button class="fe-tool" data-tool="add-area" id="tool-add-area" title="Click on layout to place a new area/room">🏢 Place Area</button>
+                    <button class="fe-tool" data-tool="point" id="tool-point" title="Click to place a measurement point">📍 Place Point</button>
+                    <button class="fe-tool" data-tool="ap" id="tool-ap" title="Mark a Wi-Fi Access Point (AP)">📡 Place AP</button>
+                  </div>
+                  <div class="fe-toolbar-right">
+                    <div class="fe-zoom-group">
+                      <button class="fe-zoom-btn" id="fe-zoom-out" title="Zoom Out">−</button>
+                      <span class="fe-zoom-val" id="fe-zoom-level">100%</span>
+                      <button class="fe-zoom-btn" id="fe-zoom-in" title="Zoom In">+</button>
+                      <button class="fe-zoom-btn" id="fe-zoom-reset" title="Reset Zoom">⟲</button>
+                    </div>
+                    <label class="fe-tool-label">Metric:
+                      <select id="heatmap-metric">
+                        <option value="health" selected>Overall Network Experience (0–100)</option>
+                        <option value="rssi">Wi-Fi Signal Strength (RSSI / %)</option>
+                        <option value="download">Download Speed (Mbps)</option>
+                        <option value="upload">Upload Speed (Mbps)</option>
+                        <option value="latency">Ping Latency (ms)</option>
+                        <option value="jitter">Network Delay Jitter (ms)</option>
+                        <option value="loss">Packet Loss (%)</option>
+                      </select>
+                    </label>
+                    <button class="btn btn-sm btn-secondary" id="fe-toggle-heatmap">🔥 Show Heatmap</button>
+                    <button class="btn btn-sm btn-primary" id="fe-download-heatmap-btn" title="Download high-resolution heatmap (PNG, PDF, SVG)">📥 Export Heatmap</button>
+                    <button class="btn btn-sm btn-ghost" id="fe-save-layout" title="Save custom layout adjustments">💾 Save Layout</button>
+                  </div>
+                </div>
+
+                <div class="fe-canvas-wrap" id="fe-canvas-wrap">
+                  <canvas id="floor-canvas" width="900" height="550"></canvas>
+                  
+                  <!-- Onboarding helper overlay when no rooms and no plan -->
+                  <div class="fe-no-plan" id="fe-no-plan" style="display:none;">
+                    <div class="fe-no-plan-content">
+                      <div class="fe-no-plan-icon">🏢</div>
+                      <h3>Floor Ready for Mapping</h3>
+                      <p>You can upload an architectural floor plan image, or build a visual layout with rooms, labs, corridors, and APs directly in the builder.</p>
+                      <div class="fe-no-plan-actions">
+                        <label class="btn btn-primary" for="fl-upload-input">📁 Upload Floor Plan Image</label>
+                        <button class="btn btn-secondary" id="no-plan-quick-layout">📐 Add First Room / Area</button>
+                      </div>
+                      <small style="color:var(--muted); margin-top:8px; display:block;">Floor plan images are optional. Continuous heatmaps interpolate over both image plans and visual layouts.</small>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Continuous Heatmap Legend -->
+                <div class="fe-legend" id="fe-legend" style="display:none;">
+                  <span class="fel-title" id="fe-legend-title">Signal Quality:</span>
+                  <span class="fel-item" style="color:#22c55e">■ Good / High</span>
+                  <span class="fel-item" style="color:#84cc16">■ Moderate</span>
+                  <span class="fel-item" style="color:#eab308">■ Fair</span>
+                  <span class="fel-item" style="color:#f97316">■ Weak</span>
+                  <span class="fel-item" style="color:#ef4444">■ Critical / Dead Zone</span>
+                  <span class="fel-item" style="color:#64748b">■ Low Confidence / Unmeasured</span>
+                </div>
+              </div>
+
+              <!-- Right: Blocks & Areas Manager + Live Testing Drawer -->
+              <div class="floor-sidebar-column">
+                <!-- Area list panel -->
+                <div class="floor-areas-panel">
+                  <div class="fap-header">
+                    <div>
+                      <h4>Blocks & Areas</h4>
+                      <small id="fap-count">0 areas defined</small>
+                    </div>
+                    <div class="fap-controls">
+                      <select id="block-filter-select" class="compact-select">
+                        <option value="all">All Blocks</option>
+                      </select>
+                      <button class="btn btn-sm btn-primary" id="btn-add-area-quick">+ Area</button>
+                    </div>
+                  </div>
+
+                  <div class="floor-rooms-list" id="floor-rooms-list">
+                    <div class="empty-state">No areas added yet. Click "+ Area" or use the "Place Area" tool.</div>
+                  </div>
+                </div>
+
+                <!-- Selected Area / Point Inspection & Live Testing Drawer -->
+                <div class="area-detail-drawer" id="area-detail-drawer" style="display:none;">
+                  <div class="add-header">
+                    <div>
+                      <div class="add-eyebrow" id="add-block-tag">Block A</div>
+                      <h4 id="add-name">Area Name</h4>
+                      <span class="badge badge-neutral" id="add-type-tag">Classroom</span>
+                    </div>
+                    <button class="btn btn-sm btn-ghost" id="add-close-btn">✕</button>
+                  </div>
+
+                  <!-- Latest Telemetry Summary -->
+                  <div class="add-telemetry-grid">
+                    <div class="add-tel-box">
+                      <span class="atb-label">Download</span>
+                      <strong id="atb-dl">—</strong>
+                    </div>
+                    <div class="add-tel-box">
+                      <span class="atb-label">Upload</span>
+                      <strong id="atb-ul">—</strong>
+                    </div>
+                    <div class="add-tel-box">
+                      <span class="atb-label">Latency</span>
+                      <strong id="atb-lat">—</strong>
+                    </div>
+                    <div class="add-tel-box">
+                      <span class="atb-label">Signal</span>
+                      <strong id="atb-sig">—</strong>
+                    </div>
+                    <div class="add-tel-box">
+                      <span class="atb-label">Jitter</span>
+                      <strong id="atb-jit">—</strong>
+                    </div>
+                    <div class="add-tel-box">
+                      <span class="atb-label">Packet Loss</span>
+                      <strong id="atb-loss">—</strong>
+                    </div>
+                    <div class="add-tel-box">
+                      <span class="atb-label">Band</span>
+                      <strong id="atb-band">—</strong>
+                    </div>
+                    <div class="add-tel-box">
+                      <span class="atb-label">Link Speed</span>
+                      <strong id="atb-link">—</strong>
+                    </div>
+                  </div>
+
+                  <!-- Health Score Pill -->
+                  <div class="add-health-bar" id="add-health-bar">
+                    <span>Health Score:</span>
+                    <strong id="add-health-val">—</strong>
+                    <span class="badge badge-neutral" id="add-health-grade">—</span>
+                  </div>
+
+                  <!-- Dual Quality Indicators: RF Signal vs Internet Experience -->
+                  <div class="add-dual-indicators" id="add-dual-indicators" style="background:rgba(15,23,42,0.6); border:1px solid var(--border); border-radius:8px; padding:10px; margin:10px 0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                      <span style="font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">Wi-Fi Signal Quality</span>
+                      <span id="add-wifi-qual" style="font-size:12px; font-weight:700;">—</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                      <span style="font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">Internet Experience</span>
+                      <span id="add-net-qual" style="font-size:12px; font-weight:700;">—</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.08); padding-top:6px;">
+                      <span style="font-size:11px; color:var(--muted);">Assessment:</span>
+                      <span class="badge badge-neutral" id="add-status-badge" style="font-size:11px; font-weight:600;">Untested</span>
+                    </div>
+                    <div id="add-diagnosis-note" style="margin-top:8px; font-size:11px; line-height:1.4; color:var(--text); background:rgba(255,255,255,0.03); padding:6px 8px; border-radius:4px; display:none;"></div>
+                  </div>
+
+                  <!-- Location Testing Action Buttons -->
+                  <div class="add-actions">
+                    <button class="btn btn-primary full" id="btn-run-area-test">
+                      <span id="area-test-spinner" style="display:none;">⏳ </span>
+                      <span id="area-test-label">📡 Start Network Test in this Area</span>
+                    </button>
+                    <button class="btn btn-secondary full" id="btn-area-ai-diagnose" style="margin-top:6px;">
+                      🤖 Analyze this Area with AI
+                    </button>
+                    <div class="add-secondary-btns">
+                      <button class="btn btn-sm btn-ghost" id="btn-export-area-report" title="Export individual Area Assessment Report (PDF)">📄 Area Report</button>
+                      <button class="btn btn-sm btn-ghost" id="btn-edit-area">✏️ Edit Area</button>
+                      <button class="btn btn-sm btn-ghost" id="btn-delete-area" style="color:var(--danger)">🗑️ Delete</button>
+                    </div>
+                  </div>
+
+                  <!-- Area Test History -->
+                  <div class="add-history-wrap">
+                    <div class="add-hist-head">Recent Measurements</div>
+                    <div id="add-history-list" class="add-hist-list">
+                      <small style="color:var(--muted)">No tests recorded yet.</small>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Point Details (for generic measurement points) -->
+                <div class="pt-detail" id="pt-detail" style="display:none;">
+                  <div class="panel-header">
+                    <div>
+                      <h4 id="pt-label">Selected Point</h4>
+                      <small id="pt-coords">Coordinates: (0.00, 0.00)</small>
+                    </div>
+                    <div class="panel-actions">
+                      <button class="btn btn-primary btn-sm" id="pt-measure-btn">📡 Measure Here</button>
+                      <button class="btn btn-sm btn-danger" id="pt-delete-btn">Delete</button>
+                    </div>
+                  </div>
+                  <div id="pt-measurements-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================== -->
+          <!-- TAB 2: ENTIRE BUILDING HEATMAP (MULTI-FLOOR) -->
+          <!-- ============================================== -->
+          <div class="bd-tab-content" id="bd-view-bldg-heatmap" style="display:none;">
+            <div class="bldg-heatmap-controls-bar">
+              <div class="bhc-left">
+                <div class="bhc-title-group">
+                  <h3>Entire Building Wi-Fi Heatmap</h3>
+                  <p class="panel-desc">Interactive multi-floor architectural visualization. Combines real measurements from all floors into vertically organized architectural slices.</p>
+                </div>
+              </div>
+              <div class="bhc-right">
+                <label class="fe-tool-label">Heatmap Metric:
+                  <select id="bldg-heatmap-metric">
+                    <option value="health" selected>Overall Network Experience (0–100)</option>
+                    <option value="rssi">Wi-Fi Signal Strength (RSSI / %)</option>
+                    <option value="download">Download Speed (Mbps)</option>
+                    <option value="upload">Upload Speed (Mbps)</option>
+                    <option value="latency">Ping Latency (ms)</option>
+                    <option value="jitter">Network Delay Jitter (ms)</option>
+                    <option value="loss">Packet Loss (%)</option>
+                  </select>
+                </label>
+                <button class="btn btn-sm btn-secondary" id="btn-refresh-bldg-heatmap">🔄 Refresh</button>
+                <button class="btn btn-sm btn-primary" id="btn-bldg-download-pdf" title="Generate multi-page PDF containing heatmaps of all floors">📥 Download Complete Building Heatmap (PDF)</button>
+                <button class="btn btn-sm btn-secondary" id="btn-bldg-download-zip" title="Download ZIP containing PNG heatmaps for all floors">📦 Download All Floor Heatmaps (ZIP)</button>
+                <button class="btn btn-sm btn-primary" id="btn-bldg-ai-from-heatmap">🤖 Analyze Building with AI</button>
+              </div>
+            </div>
+
+            <!-- Floor Selector with Visual Status Indicators -->
+            <div class="bldg-floors-status-bar" id="bldg-floors-status-bar">
+              <!-- Dynamically populated floor selector pills with real statuses -->
+            </div>
+
+            <!-- Vertical Multi-Floor Interactive Visualizer Stack -->
+            <div class="bldg-heatmap-stack" id="bldg-heatmap-stack">
+              <div class="empty-state">Loading building floors and heatmap datasets...</div>
+            </div>
+          </div>
+
+          <!-- ============================================== -->
+          <!-- TAB 3: BUILDING-WIDE COVERAGE OVERVIEW -->
+          <!-- ============================================== -->
+          <div class="bd-tab-content" id="bd-view-overview" style="display:none;">
+            <!-- Prominent Building Action Cards -->
+            <div class="ov-banner-actions">
+              <div class="ov-action-card">
+                <div>
+                  <h4 style="margin:0 0 4px 0; font-size:14px;">🏢 Complete Building Heatmap</h4>
+                  <p style="margin:0; font-size:12px; color:var(--muted);">Interactive multi-floor continuous coverage map combining all levels.</p>
+                </div>
+                <button class="btn btn-sm btn-primary" id="btn-ov-view-bldg-heatmap">View Complete Building Heatmap →</button>
+              </div>
+              <div class="ov-action-card ai-card">
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <h4 style="margin:0 0 4px 0; font-size:14px;">🤖 Facility AI Network Assessment</h4>
+                    <span class="freshness-badge freshness-none" id="ov-ai-freshness-badge">Not Analyzed</span>
+                  </div>
+                  <p style="margin:0; font-size:12px; color:var(--muted);" id="ov-ai-status-desc">Executive comparative evaluation across all floors, identifying disparities and optimization plans.</p>
+                </div>
+                <button class="btn btn-sm btn-primary" id="btn-ov-analyze-bldg-ai">Analyze Entire Building with AI →</button>
+              </div>
+              <div class="ov-action-card report-card">
+                <div>
+                  <h4 style="margin:0 0 4px 0; font-size:14px;">📑 Assessment Reports & Export</h4>
+                  <p style="margin:0; font-size:12px; color:var(--muted);">Export 20-section enterprise PDF reports, Excel workbooks, or complete ZIP packages.</p>
+                </div>
+                <button class="btn btn-sm btn-secondary" id="btn-ov-gen-report">Generate Report →</button>
+              </div>
+            </div>
+
+            <div class="ov-top-row">
+              <div class="ov-health-card">
+                <div class="ov-health-badge" id="ov-health-grade">A</div>
+                <div class="ov-health-text">
+                  <h3>Building Network Health</h3>
+                  <div class="ov-score-text"><strong id="ov-health-score">0</strong> / 100 · <span id="ov-health-label">Good</span></div>
+                  <p class="panel-desc">Multi-floor aggregated assessment across all tested wings and areas.</p>
+                </div>
+              </div>
+
+              <div class="ov-quick-stats">
+                <div class="ov-stat-box">
+                  <span class="ov-stat-label">Coverage Quality</span>
+                  <strong id="ov-stat-coverage">—</strong>
+                  <small>Good/Moderate Areas</small>
+                </div>
+                <div class="ov-stat-box">
+                  <span class="ov-stat-label">Dead Zones Detected</span>
+                  <strong id="ov-stat-deadzones" style="color:var(--danger)">0</strong>
+                  <small>Critical Attention Areas</small>
+                </div>
+                <div class="ov-stat-box">
+                  <span class="ov-stat-label">Average Download</span>
+                  <strong id="ov-stat-download">—</strong>
+                  <small>Building Throughput</small>
+                </div>
+                <div class="ov-stat-box">
+                  <span class="ov-stat-label">Average Latency</span>
+                  <strong id="ov-stat-latency">—</strong>
+                  <small>Gateway Response</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floor-by-Floor Comparison Table -->
+            <div class="ov-section" style="margin-top:20px;">
+              <div class="panel-header">
+                <div>
+                  <h3>Floor-by-Floor Performance Comparison</h3>
+                  <p class="panel-desc">Real measurement aggregates for each floor level.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Floor</th>
+                      <th>Level</th>
+                      <th>Areas</th>
+                      <th>Points</th>
+                      <th>Avg Download</th>
+                      <th>Avg Latency</th>
+                      <th>Avg Signal</th>
+                      <th>Coverage %</th>
+                      <th>Dead Zones</th>
+                      <th>Health</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ov-floors-table-body">
+                    <tr><td colspan="11" class="empty-state">No floor data available yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Block & Area Breakdown Table -->
+            <div class="ov-section" style="margin-top:20px;">
+              <div class="panel-header">
+                <div>
+                  <h3>Block & Area Wi-Fi Assessment Matrix</h3>
+                  <p class="panel-desc">Direct location-by-location audit results.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Floor</th>
+                      <th>Block / Wing</th>
+                      <th>Area Name</th>
+                      <th>Category</th>
+                      <th>Download</th>
+                      <th>Ping</th>
+                      <th>Signal</th>
+                      <th>Health Grade</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ov-areas-table-body">
+                    <tr><td colspan="10" class="empty-state">No areas recorded yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Dead Zones & Bottlenecks Panel -->
+            <div class="ov-section" style="margin-top:20px;">
+              <div class="panel-header">
+                <div>
+                  <h3>Potential Dead Zones & Weak Coverage Spots</h3>
+                  <p class="panel-desc">Locations with RSSI &lt; -75 dBm, high latency, or packet loss requiring access-point adjustment.</p>
+                </div>
+              </div>
+              <div id="ov-deadzones-list">
+                <div class="empty-state">No dead zones detected in this building. All measured locations report adequate signal.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================== -->
+      <!-- MODALS -->
+      <!-- ============================================== -->
+
+      <!-- New Building Modal -->
+      <div class="modal-overlay" id="new-building-modal" style="display:none;">
+        <div class="modal">
+          <div class="modal-header">
+            <h3>New Building Assessment</h3>
+            <button class="modal-close" id="modal-close-building">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-field">
+              <label>Building Name *</label>
+              <input id="nb-name" placeholder="e.g. DTC Academic Block, Main Hospital Wing A">
+            </div>
+            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="form-field">
+                <label>Building Type</label>
+                <select id="nb-type">
+                  <option value="college">College / University</option>
+                  <option value="office">Office / Corporate</option>
+                  <option value="school">School / Academy</option>
+                  <option value="hospital">Hospital / Healthcare</option>
+                  <option value="hotel">Hotel / Hospitality</option>
+                  <option value="mall">Shopping Mall / Retail</option>
+                  <option value="residential">Residential / Apartment</option>
+                  <option value="warehouse">Warehouse / Industrial</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Number of Floors</label>
+                <input id="nb-floors" type="number" min="1" max="100" value="1">
+              </div>
+            </div>
+            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="form-field">
+                <label>Number of Blocks / Wings</label>
+                <input id="nb-blocks" type="number" min="1" max="50" value="1">
+              </div>
+              <div class="form-field">
+                <label>Location / Address</label>
+                <input id="nb-address" placeholder="e.g. Sector 62 Campus, North Wing">
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Description & Purpose</label>
+              <textarea id="nb-desc" rows="2" placeholder="Facility notes, departments, user traffic load..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="nb-cancel">Cancel</button>
+            <button class="btn btn-primary" id="nb-create">Create Building</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Building Modal -->
+      <div class="modal-overlay" id="edit-building-modal" style="display:none;">
+        <div class="modal">
+          <div class="modal-header">
+            <h3>Edit Building Details</h3>
+            <button class="modal-close" id="modal-close-edit-bldg">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-field">
+              <label>Building Name *</label>
+              <input id="eb-name">
+            </div>
+            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="form-field">
+                <label>Building Type</label>
+                <select id="eb-type">
+                  <option value="college">College / University</option>
+                  <option value="office">Office / Corporate</option>
+                  <option value="school">School / Academy</option>
+                  <option value="hospital">Hospital / Healthcare</option>
+                  <option value="hotel">Hotel / Hospitality</option>
+                  <option value="mall">Shopping Mall / Retail</option>
+                  <option value="residential">Residential / Apartment</option>
+                  <option value="warehouse">Warehouse / Industrial</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Number of Floors</label>
+                <input id="eb-floors" type="number" min="1" max="100">
+              </div>
+            </div>
+            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="form-field">
+                <label>Number of Blocks</label>
+                <input id="eb-blocks" type="number" min="1" max="50">
+              </div>
+              <div class="form-field">
+                <label>Address / Location</label>
+                <input id="eb-address">
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Description</label>
+              <textarea id="eb-desc" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="eb-cancel">Cancel</button>
+            <button class="btn btn-primary" id="eb-save">Save Changes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Floor Modal -->
+      <div class="modal-overlay" id="add-floor-modal" style="display:none;">
+        <div class="modal">
+          <div class="modal-header">
+            <h3>Add New Floor</h3>
+            <button class="modal-close" id="modal-close-floor">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-field">
+              <label>Floor Name *</label>
+              <input id="af-name" placeholder="e.g. Ground Floor, First Floor, Second Floor, Basement">
+            </div>
+            <div class="form-field">
+              <label>Floor Number (Level)</label>
+              <input id="af-number" type="number" value="0" min="-10" max="200" placeholder="0 = Ground, 1 = 1st, -1 = Basement">
+            </div>
+            <div class="form-field">
+              <label>Floor Description / Departments</label>
+              <input id="af-desc" placeholder="e.g. Computer Science Labs, Admin & Library">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="af-cancel">Cancel</button>
+            <button class="btn btn-primary" id="af-create">Add Floor</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Floor Modal -->
+      <div class="modal-overlay" id="edit-floor-modal" style="display:none;">
+        <div class="modal">
+          <div class="modal-header">
+            <h3>Edit Floor Details</h3>
+            <button class="modal-close" id="modal-close-edit-fl">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-field">
+              <label>Floor Name *</label>
+              <input id="ef-name">
+            </div>
+            <div class="form-field">
+              <label>Floor Number</label>
+              <input id="ef-number" type="number">
+            </div>
+            <div class="form-field">
+              <label>Description</label>
+              <input id="ef-desc">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="ef-cancel">Cancel</button>
+            <button class="btn btn-primary" id="ef-save">Save Changes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Area (Room) Modal -->
+      <div class="modal-overlay" id="area-modal" style="display:none;">
+        <div class="modal">
+          <div class="modal-header">
+            <h3 id="area-modal-title">Add Area / Room</h3>
+            <button class="modal-close" id="modal-close-area">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-field">
+              <label>Area / Room Name *</label>
+              <input id="am-name" placeholder="e.g. Computer Lab 1, Library, Faculty Room, Corridor, Classroom 101">
+            </div>
+            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="form-field">
+                <label>Block / Wing</label>
+                <input id="am-block" placeholder="e.g. Block A, Block B, Main, East Wing" value="Block A">
+              </div>
+              <div class="form-field">
+                <label>Category</label>
+                <select id="am-type">
+                  <option value="classroom">Classroom</option>
+                  <option value="lab">Computer Lab / Laboratory</option>
+                  <option value="office">Faculty / Corporate Office</option>
+                  <option value="library">Library / Reading Hall</option>
+                  <option value="corridor">Corridor / Hallway</option>
+                  <option value="server_room">Server Room / IT Closet</option>
+                  <option value="auditorium">Auditorium / Conference</option>
+                  <option value="cafeteria">Cafeteria / Dining</option>
+                  <option value="common">Common Area / Lounge</option>
+                  <option value="other">Other Area</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Notes & Equipment</label>
+              <textarea id="am-notes" rows="2" placeholder="e.g. 40 desktop workstations, metal partitions, high user density"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="am-cancel">Cancel</button>
+            <button class="btn btn-primary" id="am-save">Save Area</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Area Diagnosis Modal -->
+      <div class="modal-overlay" id="area-ai-modal" style="display:none;">
+        <div class="modal modal-lg">
+          <div class="modal-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:20px;">🤖</span>
+              <h3>AI Network Analyst — Area Diagnosis</h3>
+            </div>
+            <button class="modal-close" id="modal-close-area-ai">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="ai-area-header-info" id="ai-area-meta">
+              <strong>Diagnosing:</strong> <span id="aam-area-name">—</span>
+            </div>
+            <div class="ai-area-content" id="aam-content">
+              <div class="ai-typing">
+                Analyzing area telemetry and architectural coverage
+                <div class="ai-typing-dots"><span>·</span><span>·</span><span>·</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="aam-close">Close</button>
+            <button class="btn btn-primary" id="aam-ask-more">Ask Follow-up in AI Chat →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floor AI Assessment Modal -->
+      <div class="modal-overlay" id="floor-ai-modal" style="display:none;">
+        <div class="modal modal-lg">
+          <div class="modal-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:22px;">🤖</span>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <h3 id="fam-title">Floor AI Network Assessment</h3>
+                  <span class="freshness-badge freshness-none" id="fam-freshness-badge">Not Analyzed</span>
+                </div>
+                <small style="color:var(--muted)" id="fam-meta">Floor Level · Facility</small>
+              </div>
+            </div>
+            <button class="modal-close" id="modal-close-floor-ai">✕</button>
+          </div>
+          
+          <div class="modal-subnav">
+            <button class="modal-tab-btn active" id="fam-tab-btn-current">Current Assessment</button>
+            <button class="modal-tab-btn" id="fam-tab-btn-history">History Log</button>
+            <button class="modal-tab-btn" id="fam-tab-btn-compare">Compare Earlier</button>
+          </div>
+
+          <div class="modal-body" style="max-height:65vh; overflow-y:auto;">
+            <!-- Current Assessment Tab Pane -->
+            <div id="fam-pane-current">
+              <div id="fam-quick-kpis" class="ai-quick-kpi-row" style="display:none;"></div>
+              <div class="ai-area-content" id="fam-content">
+                <div class="ai-typing">
+                  Aggregating floor telemetry across all physical locations
+                  <div class="ai-typing-dots"><span>·</span><span>·</span><span>·</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- History Tab Pane -->
+            <div id="fam-pane-history" style="display:none;">
+              <div id="fam-history-list" class="ai-history-list">
+                <div class="empty-state">No previous floor assessments saved.</div>
+              </div>
+            </div>
+
+            <!-- Compare Tab Pane -->
+            <div id="fam-pane-compare" style="display:none;">
+              <div class="compare-controls">
+                <label style="font-size:12px; color:var(--muted)">Compare Current Analysis with:</label>
+                <select id="fam-compare-select" class="compact-select"></select>
+              </div>
+              <div id="fam-compare-output" class="compare-output-grid" style="margin-top:14px;"></div>
+            </div>
+          </div>
+
+          <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
+            <button class="btn btn-secondary" id="fam-regenerate-btn">🔄 Run New Analysis</button>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary" id="fam-copy-btn">📋 Copy Report</button>
+              <button class="btn btn-primary" id="fam-close-btn">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Building-Wide AI Assessment Modal -->
+      <div class="modal-overlay" id="building-ai-modal" style="display:none;">
+        <div class="modal modal-lg">
+          <div class="modal-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:22px;">🏢</span>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <h3 id="bam-title">Building-Wide AI Network Assessment</h3>
+                  <span class="freshness-badge freshness-none" id="bam-freshness-badge">Not Analyzed</span>
+                </div>
+                <small style="color:var(--muted)" id="bam-meta">Multi-Floor Campus Intelligence</small>
+              </div>
+            </div>
+            <button class="modal-close" id="modal-close-building-ai">✕</button>
+          </div>
+
+          <div class="modal-subnav">
+            <button class="modal-tab-btn active" id="bam-tab-btn-current">Executive Assessment</button>
+            <button class="modal-tab-btn" id="bam-tab-btn-plan">Priority Action Plan</button>
+            <button class="modal-tab-btn" id="bam-tab-btn-history">History Log</button>
+          </div>
+
+          <div class="modal-body" style="max-height:65vh; overflow-y:auto;">
+            <!-- Executive Assessment Tab Pane -->
+            <div id="bam-pane-current">
+              <div id="bam-quick-kpis" class="ai-quick-kpi-row" style="display:none;"></div>
+              <div class="ai-area-content" id="bam-content">
+                <div class="ai-typing">
+                  Comparing multi-floor telemetry, coverage maps, and RF attenuation
+                  <div class="ai-typing-dots"><span>·</span><span>·</span><span>·</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Priority Action Plan Tab Pane -->
+            <div id="bam-pane-plan" style="display:none;">
+              <div id="bam-plan-content">
+                <div class="empty-state">Run an AI analysis to generate prioritized network actions.</div>
+              </div>
+            </div>
+
+            <!-- History Tab Pane -->
+            <div id="bam-pane-history" style="display:none;">
+              <div id="bam-history-list" class="ai-history-list">
+                <div class="empty-state">No previous building assessments recorded.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
+            <button class="btn btn-secondary" id="bam-regenerate-btn">🔄 Run New Analysis</button>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary" id="bam-copy-btn">📋 Copy Report</button>
+              <button class="btn btn-primary" id="bam-close-btn">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Heatmap Export Modal -->
+      <div class="modal-overlay" id="quick-heatmap-modal" style="display:none;">
+        <div class="modal" style="max-width:520px;">
+          <div class="modal-header">
+            <h3>📥 Export Floor Heatmap</h3>
+            <button class="modal-close" id="modal-close-quick-heatmap">✕</button>
+          </div>
+          <div class="modal-body">
+            <p class="modal-desc">Download high-resolution floor map with architectural background, continuous RF heatmap overlay, measurement points, room labels, and color legend.</p>
+            <div class="form-field">
+              <label>Heatmap Metric:</label>
+              <select id="qhm-metric">
+                <option value="health" selected>Overall Network Experience (0–100)</option>
+                <option value="rssi">Wi-Fi Signal Strength (RSSI in dBm)</option>
+                <option value="signal">Signal Percentage (%)</option>
+                <option value="download">Download Speed (Mbps)</option>
+                <option value="upload">Upload Speed (Mbps)</option>
+                <option value="latency">Ping Latency (ms)</option>
+                <option value="jitter">Delay Jitter (ms)</option>
+                <option value="loss">Packet Loss (%)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Export Format:</label>
+              <div class="format-chips" id="qhm-format-chips">
+                <label class="format-chip selected"><input type="radio" name="qhm-fmt" value="png" checked> <span>🖼️ PNG (High-Res Image)</span></label>
+                <label class="format-chip"><input type="radio" name="qhm-fmt" value="pdf"> <span>📄 PDF (Printable Document)</span></label>
+                <label class="format-chip"><input type="radio" name="qhm-fmt" value="svg"> <span>📐 SVG (Scalable Vector)</span></label>
+              </div>
+            </div>
+            <div class="export-preview-note" id="qhm-note">
+              Preserves background floor plan, measurement pins, and color gradient with correct engineering units.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" id="qhm-cancel-btn">Cancel</button>
+            <button class="btn btn-primary" id="qhm-download-btn">📥 Download Heatmap</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Universal Report Configuration Modal -->
+      <div class="modal-overlay" id="report-config-modal" style="display:none;">
+        <div class="modal" style="max-width:640px;">
+          <div class="modal-header">
+            <h3>📄 Generate Network Assessment Report</h3>
+            <button class="modal-close" id="modal-close-report-config">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="form-field">
+                <label>Report Level / Scope:</label>
+                <select id="rcm-scope">
+                  <option value="building">🏢 Complete Building Report (20 Sections)</option>
+                  <option value="floor">🗺️ Individual Floor Report</option>
+                  <option value="area">📍 Specific Area / Room Report</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Target Facility / Building:</label>
+                <select id="rcm-building"></select>
+              </div>
+            </div>
+
+            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="form-field" id="rcm-floor-field" style="display:none;">
+                <label>Select Floor:</label>
+                <select id="rcm-floor"></select>
+              </div>
+              <div class="form-field" id="rcm-room-field" style="display:none;">
+                <label>Select Area / Room:</label>
+                <select id="rcm-room"></select>
+              </div>
+            </div>
+
+            <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="form-field">
+                <label>Primary Heatmap Metric:</label>
+                <select id="rcm-metric">
+                  <option value="health" selected>Overall Network Experience (0–100)</option>
+                  <option value="rssi">Wi-Fi Signal Strength (RSSI in dBm)</option>
+                  <option value="download">Download Speed (Mbps)</option>
+                  <option value="upload">Upload Speed (Mbps)</option>
+                  <option value="latency">Ping Latency (ms)</option>
+                  <option value="jitter">Jitter (ms)</option>
+                  <option value="loss">Packet Loss (%)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>Export Format:</label>
+                <select id="rcm-format">
+                  <option value="pdf">📄 PDF (Comprehensive Formatted Report)</option>
+                  <option value="xlsx">📊 Excel Workbook (.xlsx Data Sheets)</option>
+                  <option value="csv">📝 Raw Telemetry CSV</option>
+                  <option value="zip">📦 Full Archive ZIP (Report + Excel + PNGs)</option>
+                  <option value="png">🖼️ High-Res PNG Heatmap</option>
+                  <option value="svg">📐 Scalable Vector Graphic (SVG)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field" style="margin-top:8px;">
+              <label style="margin-bottom:6px; font-weight:600;">Report Inclusions:</label>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <label><input type="checkbox" id="rcm-inc-ai" checked> Include AI Intelligence Analysis</label>
+                <label><input type="checkbox" id="rcm-inc-diag" checked> Include Speed & Diagnostics History</label>
+                <label><input type="checkbox" id="rcm-inc-deadzones" checked> Include Dead Zones Inventory</label>
+                <label><input type="checkbox" id="rcm-inc-heatmaps" checked> Include Multi-Floor Heatmaps</label>
+              </div>
+            </div>
+
+            <div id="rcm-status-box" style="display:none; margin-top:12px; padding:10px; border-radius:6px; font-size:12px;"></div>
+          </div>
+          <div class="modal-footer" style="display:flex; justify-content:space-between;">
+            <button class="btn btn-secondary" id="rcm-cancel-btn">Cancel</button>
+            <button class="btn btn-primary" id="rcm-generate-btn">
+              <span id="rcm-spinner" style="display:none;">⏳ </span>
+              <span>Generate & Download Report</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: AI NETWORK ANALYST -->
+    <!-- ============================================================ -->
+    <section id="page-ai" class="page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">AI Network Analyst</div>
+          <h1>Ask your network questions.</h1>
+          <p class="page-desc">AI analyzes your actual measurements to explain performance, diagnose issues, and recommend actions.</p>
+        </div>
+      </div>
+
+      <div class="ai-layout">
+        <div class="ai-chat-panel">
+          <div class="ai-chat-messages" id="ai-messages">
+            <div class="ai-welcome">
+              <div class="ai-avatar">🤖</div>
+              <div class="ai-bubble ai-bubble-bot">
+                <p><strong>NetScope AI is ready to help.</strong></p>
+                <p>I analyze your actual network measurements — Wi-Fi signal, speed test results, latency, packet loss, and coverage data — to explain what's happening and why.</p>
+                <p>Ask me anything about your network. Try one of the suggested questions below, or type your own.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-suggestions" id="ai-suggestions-row"></div>
+
+          <div class="ai-input-row">
+            <textarea id="ai-input" placeholder="Ask about your network… e.g. Why is my Wi-Fi slow?" rows="2"></textarea>
+            <button class="btn btn-primary ai-send-btn" id="ai-send">Ask</button>
+          </div>
+          <div class="ai-disclaimer">Analysis is grounded in your actual measurements. AI does not fabricate network data.</div>
+        </div>
+
+        <div class="ai-side">
+          <div class="panel">
+            <div class="panel-header"><h3>Current Context</h3></div>
+            <div class="ai-context" id="ai-context">
+              <div class="ctx-item"><span class="ctx-label">Network</span><span id="ctx-ssid">—</span></div>
+              <div class="ctx-item"><span class="ctx-label">Signal</span><span id="ctx-signal">—</span></div>
+              <div class="ctx-item"><span class="ctx-label">Last download</span><span id="ctx-dl">—</span></div>
+              <div class="ctx-item"><span class="ctx-label">Last latency</span><span id="ctx-lat">—</span></div>
+              <div class="ctx-item"><span class="ctx-label">AI provider</span><span id="ctx-ai">Rule-based</span></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-header"><h3>Analysis History</h3><button class="btn btn-sm btn-ghost" id="ai-load-history">Load</button></div>
+            <div class="ai-history-list" id="ai-history-list"><div class="empty-state">No previous analyses.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: DIAGNOSTICS CENTER -->
+    <!-- ============================================================ -->
+    <section id="page-diagnostics" class="page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Diagnostics Center</div>
+          <h1>Find the problem.</h1>
+          <p class="page-desc">Ping, DNS lookup, Traceroute, TCP port check, and network stability test.</p>
+        </div>
+      </div>
+
+      <div class="diag-grid">
+        <!-- Ping -->
+        <div class="panel diag-card" data-tool="ping">
+          <div class="diag-head">
+            <div class="diag-icon">↔</div>
+            <div><h3>Ping test</h3><p>ICMP round-trip measurement</p></div>
+          </div>
+          <div class="diag-form">
+            <input class="diag-host" value="8.8.8.8" placeholder="Host or IP">
+            <input class="diag-count" type="number" value="4" min="1" max="20" placeholder="Count" style="width:70px;">
+            <button class="btn btn-primary diag-run">Run Ping</button>
+          </div>
+          <div class="diag-result" id="diag-ping-result">Awaiting test.</div>
+        </div>
+
+        <!-- DNS -->
+        <div class="panel diag-card" data-tool="dns">
+          <div class="diag-head">
+            <div class="diag-icon">⌁</div>
+            <div><h3>DNS lookup</h3><p>Resolve hostname to addresses</p></div>
+          </div>
+          <div class="diag-form">
+            <input class="diag-host" value="example.com" placeholder="Domain name">
+            <button class="btn btn-primary diag-run">Resolve</button>
+          </div>
+          <div class="diag-result" id="diag-dns-result">Awaiting lookup.</div>
+        </div>
+
+        <!-- Traceroute -->
+        <div class="panel diag-card" data-tool="traceroute">
+          <div class="diag-head">
+            <div class="diag-icon">⤨</div>
+            <div><h3>Traceroute</h3><p>Trace the path to a destination</p></div>
+          </div>
+          <div class="diag-form">
+            <input class="diag-host" value="example.com" placeholder="Host or IP">
+            <button class="btn btn-primary diag-run">Trace</button>
+          </div>
+          <div class="diag-result" id="diag-traceroute-result">Awaiting trace. This may take 30–60 seconds.</div>
+        </div>
+
+        <!-- TCP -->
+        <div class="panel diag-card" data-tool="tcp">
+          <div class="diag-head">
+            <div class="diag-icon">▣</div>
+            <div><h3>TCP connectivity</h3><p>Check if a port accepts connections</p></div>
+          </div>
+          <div class="diag-form">
+            <input class="diag-host" value="example.com" placeholder="Host">
+            <input class="diag-port" type="number" value="443" min="1" max="65535" placeholder="Port">
+            <button class="btn btn-primary diag-run">Check</button>
+          </div>
+          <div class="diag-result" id="diag-tcp-result">Awaiting check.</div>
+          <div class="diag-note">TCP reachability only — does not confirm full application health.</div>
+        </div>
+
+        <!-- Stability -->
+        <div class="panel diag-card diag-card-wide" data-tool="stability">
+          <div class="diag-head">
+            <div class="diag-icon">≈</div>
+            <div><h3>Stability test</h3><p>Repeated latency measurements over time — computes jitter and loss</p></div>
+          </div>
+          <div class="diag-form">
+            <input class="diag-host" value="8.8.8.8" placeholder="Host">
+            <input class="diag-duration" type="number" value="30" min="5" max="120" placeholder="Duration (s)">
+            <button class="btn btn-primary diag-run">Start Stability Test</button>
+          </div>
+          <div class="diag-result" id="diag-stability-result">Awaiting test. Duration 5–120 seconds.</div>
+          <div class="chart-wrap" style="height:140px; margin-top:12px; display:none;" id="stability-chart-wrap">
+            <canvas id="stability-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Internet connectivity -->
+        <div class="panel diag-card" data-tool="internet">
+          <div class="diag-head">
+            <div class="diag-icon">🌐</div>
+            <div><h3>Internet connectivity</h3><p>Test local network vs. external internet</p></div>
+          </div>
+          <div class="diag-form">
+            <button class="btn btn-primary diag-run">Run connectivity check</button>
+          </div>
+          <div class="diag-result" id="diag-internet-result">Awaiting check.</div>
+          <div class="diag-note">A gateway ping confirms local network. Cloudflare confirms external internet.</div>
+        </div>
+      </div>
+
+      <!-- Diagnostic history -->
+      <div class="panel" style="margin-top:16px;">
+        <div class="panel-header">
+          <div><h3>Diagnostic history</h3></div>
+          <button class="btn btn-sm btn-ghost" id="clear-diag-history">Clear</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Type</th><th>Target</th><th>Result</th><th>Time</th></tr></thead>
+            <tbody id="diag-history-body"></tbody>
+          </table>
+          <div class="empty-state" id="diag-history-empty">No diagnostic history yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: OPTIMIZATION -->
+    <!-- ============================================================ -->
+    <section id="page-optimization" class="page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Network Optimization</div>
+          <h1>Actionable recommendations.</h1>
+          <p class="page-desc">Based on your actual measurements — not generic advice.</p>
+        </div>
+        <button class="btn btn-secondary" id="opt-refresh">Refresh recommendations</button>
+      </div>
+
+      <div class="opt-layout">
+        <div id="opt-recommendations">
+          <div class="empty-state">Loading recommendations…</div>
+        </div>
+        <div class="panel opt-info">
+          <div class="panel-header"><h3>Coverage Doctor</h3></div>
+          <p class="panel-desc">Select a poor-coverage measurement point from your floor plans to get an AI-powered explanation and solutions.</p>
+          <div class="opt-cd" id="opt-cd">
+            <div class="empty-state">No floor plan measurements available. Create a building and collect measurements first.</div>
+          </div>
+          <div class="panel-header" style="margin-top:24px;"><h3>Measurement quality</h3></div>
+          <div class="opt-quality" id="opt-quality">
+            <div class="oq-row"><span>Speed test</span><span id="oq-speed">—</span></div>
+            <div class="oq-row"><span>Wi-Fi info</span><span id="oq-wifi">—</span></div>
+            <div class="oq-row"><span>Building data</span><span id="oq-building">—</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: HISTORY -->
+    <!-- ============================================================ -->
+    <section id="page-history" class="page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Network History</div>
+          <h1>See trends over time.</h1>
+          <p class="page-desc">All speed tests, diagnostics, and health scores stored locally.</p>
+        </div>
+        <div class="page-actions">
+          <input type="date" id="hist-from" class="date-input">
+          <span>to</span>
+          <input type="date" id="hist-to" class="date-input">
+          <button class="btn btn-secondary" id="hist-filter">Apply filter</button>
+        </div>
+      </div>
+
+      <!-- Speed test history chart -->
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header"><h3>Speed test history</h3></div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="history-speed-chart"></canvas>
+        <div class="chart-empty" id="hist-speed-empty">No speed test history yet.</div></div>
+      </div>
+
+      <div class="history-layout">
+        <!-- Speed tests table -->
+        <div class="panel">
+          <div class="panel-header"><h3>Speed tests</h3></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Download</th><th>Upload</th><th>Latency</th><th>Jitter</th><th>Score</th><th>SSID</th></tr></thead>
+              <tbody id="hist-speed-body"></tbody>
+            </table>
+            <div class="empty-state" id="hist-speed-empty-tbl">No speed test results yet.</div>
+          </div>
+        </div>
+
+        <!-- Diagnostic history table -->
+        <div class="panel" style="margin-top:16px;">
+          <div class="panel-header"><h3>Diagnostic history</h3></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Type</th><th>Target</th><th>Status</th><th>Time</th></tr></thead>
+              <tbody id="hist-diag-body"></tbody>
+            </table>
+            <div class="empty-state" id="hist-diag-empty">No diagnostic history.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PAGE: REPORTS & EXPORT HUB -->
+    <!-- ============================================================ -->
+    <section id="page-reports" class="page">
+      <div class="page-header">
+        <div>
+          <div class="eyebrow">Enterprise Reporting</div>
+          <h1>Network Intelligence & Assessment Reports</h1>
+          <p class="page-desc">Generate certified 20-section engineering assessments, multi-floor heatmaps, structured spreadsheets, and diagnostic archives.</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" id="refresh-reports-history-btn">🔄 Refresh History</button>
+          <button class="btn btn-primary" id="gen-report-btn">📄 Generate New Report</button>
+        </div>
+      </div>
+
+      <!-- Quick Export Cards Row -->
+      <div class="reports-quick-grid">
+        <div class="rq-card">
+          <div class="rq-icon">🏢</div>
+          <div class="rq-info">
+            <h4>Complete Facility PDF</h4>
+            <p>20-section comprehensive assessment with all floor heatmaps & AI action plan.</p>
+          </div>
+          <button class="btn btn-sm btn-primary" id="quick-export-bldg-pdf">Export PDF</button>
+        </div>
+        <div class="rq-card">
+          <div class="rq-icon">📊</div>
+          <div class="rq-info">
+            <h4>Structured Excel Workbook</h4>
+            <p>Formatted multi-sheet .xlsx containing KPIs, floor benchmarks, and area telemetry.</p>
+          </div>
+          <button class="btn btn-sm btn-secondary" id="quick-export-bldg-xlsx">Export XLSX</button>
+        </div>
+        <div class="rq-card">
+          <div class="rq-icon">📦</div>
+          <div class="rq-info">
+            <h4>Full Archive ZIP Package</h4>
+            <p>Bundles complete PDF report, Excel sheets, raw CSV, and all high-res PNG heatmaps.</p>
+          </div>
+          <button class="btn btn-sm btn-secondary" id="quick-export-bldg-zip">Download ZIP</button>
+        </div>
+        <div class="rq-card">
+          <div class="rq-icon">📝</div>
+          <div class="rq-info">
+            <h4>Raw Telemetry CSV</h4>
+            <p>RFC-4180 compliant CSV export for SIEM, Prometheus, or data science pipelines.</p>
+          </div>
+          <button class="btn btn-sm btn-secondary" id="quick-export-bldg-csv">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Section: Generated Reports History -->
+      <div class="panel reports-history-panel" style="margin-top:20px;">
+        <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h3>Generated Reports Archive & History</h3>
+            <p class="panel-desc">Previously generated assessment documents stored persistently. Shows freshness status based on live database measurements.</p>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <select id="reports-history-filter" class="compact-select">
+              <option value="all">All Buildings</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="reports-history-table-wrap">
+          <table class="reports-history-table">
+            <thead>
+              <tr>
+                <th>Report Title</th>
+                <th>Target Facility</th>
+                <th>Format</th>
+                <th>Generated</th>
+                <th>Status / Freshness</th>
+                <th>File Size</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reports-history-tbody">
+              <tr>
+                <td colspan="7" class="empty-state">Loading generated reports history...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Live Interactive Summary & Legacy Preview -->
+      <div class="reports-layout" style="margin-top:24px;">
+        <div class="panel report-preview" id="report-content">
+          <div class="empty-state" id="report-empty">
+            <div style="font-size:48px; margin-bottom:16px;">📄</div>
+            <strong>Interactive Quick Summary</strong>
+            <p>Select any previous report from history to inspect or download, or click "Generate New Report" to configure a customized assessment.</p>
+          </div>
+        </div>
+        <div class="panel report-options">
+          <div class="panel-header"><h3>Instant Web View</h3></div>
+          <div class="form-field"><label><input type="checkbox" id="rpt-wifi" checked> Wi-Fi connection details</label></div>
+          <div class="form-field"><label><input type="checkbox" id="rpt-speed" checked> Speed test results</label></div>
+          <div class="form-field"><label><input type="checkbox" id="rpt-health" checked> Health score breakdown</label></div>
+          <div class="form-field"><label><input type="checkbox" id="rpt-diag" checked> Diagnostic results</label></div>
+          <div class="form-field"><label><input type="checkbox" id="rpt-buildings" checked> Buildings & floors</label></div>
+          <div class="form-field"><label><input type="checkbox" id="rpt-ai" checked> AI analysis history</label></div>
+          <button class="btn btn-primary full" id="gen-report-btn-2" style="margin-top:16px;">Generate Web View</button>
+          <button class="btn btn-secondary full" id="print-report-btn" style="margin-top:8px; display:none;">Print / Save PDF</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

@@ -1,4 +1,10 @@
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
+.venv313/
+.env
+static/uploads/*
+!static/uploads/.gitkeep
 wifi_analyzer.db
+*.log
